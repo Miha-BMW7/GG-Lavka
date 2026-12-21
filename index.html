@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GG-Lavka — Магазин Rust & Roblox</title>
+  <style>
+    :root {
+      --bg-outer: #07080c;
+      --bg-app: #0f121a;
+      --card: #171c28;
+      --border: #252c3d;
+      --accent: #6366f1;
+      --rust: #ea580c;
+      --roblox: #e11d48;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --sbp: #1d9bf0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-outer);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* Контейнер формата 9:16 */
+    .app-9x16 {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background-color: var(--bg-app);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 16px 32px;
+      position: relative;
+    }
+
+    /* Шапка: Логотип + GG-Lavka + Рубли */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    }
+
+    .brand-name {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-name span {
+      color: #818cf8;
+    }
+
+    .currency-badge {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34d399;
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* Баннер */
+    .banner {
+      background: linear-gradient(135deg, #1b2234 0%, #141824 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .banner h1 {
+      font-size: 17px;
+      margin-bottom: 5px;
+    }
+
+    .banner p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Вкладки Rust и Roblox */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: #0b0d13;
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active-rust {
+      background: var(--rust);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
+    }
+
+    .tab-btn.active-roblox {
+      background: var(--roblox);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.35);
+    }
+
+    /* Карточки прайса */
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .price-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .card-emoji {
+      font-size: 34px;
+      background: #10141f;
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .card-info {
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .price-val {
+      font-size: 21px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .buy-btn {
+      border: none;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .buy-rust {
+      background: var(--rust);
+    }
+
+    .buy-roblox {
+      background: var(--roblox);
+    }
+
+    .buy-btn:hover {
+      filter: brightness(1.12);
+    }
+
+    /* Модальное окно оплаты СБП */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      display: none;
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 200;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .sbp-modal {
+      width: 100%;
+      max-width: 430px;
+      background: #151924;
+      border-top: 1px solid var(--border);
+      border-radius: 24px 24px 0 0;
+      padding: 22px 18px 30px;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .sbp-tag {
+      background: linear-gradient(90deg, #5b21b6, #1d4ed8);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .close-btn {
+      background: #222838;
+      border: none;
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .order-summary {
+      background: #0d1017;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .order-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: var(--muted);
+    }
+
+    .order-row:last-child {
+      margin-bottom: 0;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 17px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .sbp-box {
+      background: rgba(29, 155, 240, 0.08);
+      border: 1px solid rgba(29, 155, 240, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .sbp-box-title {
+      font-size: 12px;
+      color: #7dd3fc;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .phone-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .phone-num {
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .bank-name {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .copy-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .confirm-pay-btn {
+      width: 100%;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 13px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-9x16">
+    <header>
+      <div class="brand">
+        <div class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+            <path d="M6 12h4"></path>
+            <path d="M8 10v4"></path>
+            <circle cx="15" cy="11" r="1" fill="#ffffff"></circle>
+            <circle cx="18" cy="13" r="1" fill="#ffffff"></circle>
+          </svg>
+        </div>
+        <div class="brand-name">GG-<span>Lavka</span></div>
+      </div>
+      <div class="currency-badge">₽ RUB • СБП</div>
+    </header>
+
+    <div class="banner">
+      <h1>Выбери игру и нужный пак</h1>
+      <p>Быстрая оплата по СБП в рублях • Выдача через @RETODI</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active-rust" id="tab-rust" onclick="switchTab('rust')">☢️ Rust</button>
+      <button class="tab-btn" id="tab-roblox" onclick="switchTab('roblox')">🟥 Roblox</button>
+    </div>
+
+    <div class="cards-list" id="cards-container"></div>
+
+    <footer>GG-Lavka © 2026 • Оплата в рублях через СБП</footer>
+  </div>
+
+  <!-- Окно оплаты по СБП -->
+  <div class="modal-overlay" id="sbp-overlay" onclick="if(event.target===this) closeModal()">
+    <div class="sbp-modal">
+      <div class="modal-head">
+        <span class="sbp-tag">⚡ Оплата по СБП (₽)</span>
+        <button class="close-btn" onclick="closeModal()">✕</button>
+      </div>
+
+      <div class="order-summary">
+        <div class="order-row">
+          <span>Игра:</span>
+          <strong id="m-game" style="color:#fff;">Rust</strong>
+        </div>
+        <div class="order-row">
+          <span>Товар:</span>
+          <strong id="m-title" style="color:#fff;">Пак</strong>
+        </div>
+        <div class="order-row">
+          <span>К оплате:</span>
+          <span id="m-price" style="color:#34d399;">490 ₽</span>
+        </div>
+      </div>
+
+      <div class="sbp-box">
+        <div class="sbp-box-title">Перевод по номеру телефона (СБП):</div>
+        <div class="phone-row">
+          <div class="phone-num" id="sbp-phone">+7 (999) 000-00-00</div>
+          <button class="copy-btn" id="copy-btn" onclick="copyPhone()">Скопировать</button>
+        </div>
+        <div class="bank-name" id="sbp-bank">Банк: Т-Банк / Сбер • Получатель: RETODI</div>
+      </div>
+
+      <button class="confirm-pay-btn" onclick="goToTelegram()">
+        Я оплатил • Написать @RETODI
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Юзернейм друга в Telegram
+    const TG_USERNAME = "RETODI";
+
+    // Реквизиты друга для СБП (поменяй на его реальный номер и банк)
+    const SBP_PHONE = "+7 (999) 000-00-00";
+    const SBP_BANK = "Банк: Т-Банк (Тинькофф) • Получатель: RETODI";
+
+    // Прайсы: по 2 товара в Rust и Roblox
+    const catalog = {
+      rust: [
+        {
+          emoji: "🔫",
+          title: "Скинпак / Ресурсы Rust",
+          desc: "Набор топовых скинов или ресурсов для быстрого старта на сервере.",
+          price: 490
+        },
+        {
+          emoji: "👑",
+          title: "VIP-привилегия / Донат",
+          desc: "Максимальный набор привилегий и бонусов на выбранном сервере.",
+          price: 990
+        }
+      ],
+      roblox: [
+        {
+          emoji: "💎",
+          title: "400 Robux",
+          desc: "Быстрое пополнение баланса Robux на твой аккаунт.",
+          price: 450
+        },
+        {
+          emoji: "🔥",
+          title: "1000 Robux",
+          desc: "Выгодный пакет Robux с моментальной доставкой.",
+          price: 1050
+        }
+      ]
+    };
+
+    let activeGame = "rust";
+    let selectedOrder = { game: "", title: "", price: 0 };
+
+    document.getElementById("sbp-phone").textContent = SBP_PHONE;
+    document.getElementById("sbp-bank").textContent = SBP_BANK;
+
+    function switchTab(game) {
+      activeGame = game;
+      const btnRust = document.getElementById("tab-rust");
+      const btnRoblox = document.getElementById("tab-roblox");
+
+      btnRust.className = game === "rust" ? "tab-btn active-rust" : "tab-btn";
+      btnRoblox.className = game === "roblox" ? "tab-btn active-roblox" : "tab-btn";
+
+      renderCards();
+    }
+
+    function renderCards() {
+      const container = document.getElementById("cards-container");
+      container.innerHTML = "";
+
+      const items = catalog[activeGame];
+      const gameLabel = activeGame === "rust" ? "Rust" : "Roblox";
+      const btnClass = activeGame === "rust" ? "buy-btn buy-rust" : "buy-btn buy-roblox";
+
+      items.forEach(function(item) {
+        const card = document.createElement("div");
+        card.className = "price-card";
+        card.innerHTML =
+          '<div class="card-top">' +
+            '<div class="card-emoji">' + item.emoji + '</div>' +
+            '<div class="card-info">' +
+              '<div class="card-title">' + item.title + '</div>' +
+              '<div class="card-desc">' + item.desc + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="card-bottom">' +
+            '<div class="price-val">' + item.price + ' ₽</div>' +
+            '<button class="' + btnClass + '">Купить</button>' +
+          '</div>';
+
+        card.querySelector("button").onclick = function() {
+          openSbpModal(gameLabel, item.title, item.price);
+        };
+
+        container.appendChild(card);
+      });
+    }
+
+    function openSbpModal(game, title, price) {
+      selectedOrder = { game: game, title: title, price: price };
+      document.getElementById("m-game").textContent = game;
+      document.getElementById("m-title").textContent = title;
+      document.getElementById("m-price").textContent = price + " ₽";
+      document.getElementById("copy-btn").textContent = "Скопировать";
+      document.getElementById("sbp-overlay").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("sbp-overlay").classList.remove("open");
+    }
+
+    function copyPhone() {
+      navigator.clipboard.writeText(SBP_PHONE);
+      document.getElementById("copy-btn").textContent = "Скопировано ✓";
+    }
+
+    function goToTelegram() {
+      const msg = "Привет! Оплатил заказ по СБП в GG-Lavka:\n\n🎮 Игра: " + selectedOrder.game + "\n📦 Товар: " + selectedOrder.title + "\n💰 Сумма: " + selectedOrder.price + " ₽\n\nСейчас скину чек!";
+      const url = "https://t.me" + TG_USERNAME + "?text=" + encodeURIComponent(msg);
+      window.open(url, "_blank");
+    }
+
+    renderCards();
+  </script>
+</body>
+</html>
